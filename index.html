@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascenseur ! — Le jeu des nombres relatifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#04263F;
+    --sky:#CFEFEA;
+    --surface-gold:#F5B942;
+    --foam:#F4FBFA;
+    --card:#FFFFFF;
+    --coral:#FF6859;
+    --mint:#2FAE8B;
+    --violet:#8B6BD0;
+    --basement-mid:#5B6472;
+    --basement-deep:#1E232C;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    min-height:100vh;
+    font-family:'Atkinson Hyperlegible', sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg, var(--sky) 0%, var(--sky) 45%, var(--basement-mid) 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .wrap{max-width:720px; width:100%;}
+  .hero{text-align:center; margin-bottom:28px;}
+  .hero .emoji{font-size:56px; line-height:1;}
+  h1{
+    font-family:'Baloo 2', sans-serif;
+    font-size:clamp(28px,6vw,44px);
+    margin:8px 0 4px;
+  }
+  .sub{font-size:18px; opacity:.85; margin:0;}
+  .cards{display:grid; grid-template-columns:1fr; gap:18px;}
+  @media (min-width:640px){ .cards{grid-template-columns:1fr 1fr;} }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:24px;
+    box-shadow:0 10px 30px rgba(4,38,63,.15);
+    text-decoration:none;
+    color:var(--ink);
+    display:block;
+    transition:transform .15s ease, box-shadow .15s ease;
+    border:3px solid transparent;
+  }
+  .card:hover, .card:focus-visible{
+    transform:translateY(-4px);
+    box-shadow:0 16px 36px rgba(4,38,63,.22);
+  }
+  .card.debutant{border-color:var(--mint);}
+  .card.college{border-color:var(--violet);}
+  .card h2{
+    font-family:'Baloo 2', sans-serif;
+    font-size:22px;
+    margin:0 0 8px;
+  }
+  .card p{margin:0; font-size:15px; line-height:1.5; opacity:.85;}
+  .badge{
+    display:inline-block;
+    font-size:12px;
+    font-weight:700;
+    padding:4px 10px;
+    border-radius:999px;
+    margin-bottom:10px;
+    letter-spacing:.03em;
+  }
+  .badge.debutant{background:rgba(47,174,139,.15); color:#1F7A5C;}
+  .badge.college{background:rgba(139,107,208,.15); color:#5B3FA0;}
+  footer{
+    text-align:center;
+    margin-top:28px;
+    font-size:13px;
+    opacity:.7;
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <div class="emoji">🛗</div>
+      <h1>Ascenseur !</h1>
+      <p class="sub">Le jeu des nombres relatifs et du calcul littéral</p>
+    </div>
+    <div class="cards">
+      <a class="card debutant" href="debutant.html">
+        <span class="badge debutant">Débutant</span>
+        <h2>Nombres relatifs</h2>
+        <p>Lance les dés et regarde l'ascenseur monter ou descendre. Mode découverte pour comprendre, mode défi pour deviner et marquer des points.</p>
+      </a>
+      <a class="card college" href="college.html">
+        <span class="badge college">Collège</span>
+        <h2>Calcul littéral</h2>
+        <p>Trois ascenseurs — nombres, x et x² — pour réduire et ordonner une expression du type ax² + bx + c.</p>
+      </a>
+    </div>
+    <footer>Jeu de plateau original, adapté en version numérique.</footer>
+  </div>
+</body>
+</html>

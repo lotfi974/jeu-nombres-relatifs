@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascenseur ! — Le jeu des nombres relatifs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#04263F;
+    --ocean-deep:#0B4F6C;
+    --ocean-mid:#1C7C93;
+    --sky:#CFEFEA;
+    --surface-gold:#F5B942;
+    --foam:#F4FBFA;
+    --card:#FFFFFF;
+    --coral:#FF6859;
+    --mint:#2FAE8B;
+    --violet:#8B6BD0;
+    --skyblue:#3FA7D6;
+    --basement-mid:#5B6472;
+    --basement-deep:#1E232C;
+    --radius:18px;
+    --unit:32px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Atkinson Hyperlegible', sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 45%,#BFE0EF 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+  }
+  .wrap{
+    max-width:1080px;
+    margin:0 auto;
+    padding:28px 18px 60px;
+  }
+  /* ---------- HERO / SETUP ---------- */
+  .hero{
+    text-align:center;
+    padding:20px 0 8px;
+  }
+  .hero h1{
+    font-size:clamp(2rem,6vw,3.2rem);
+    font-weight:800;
+    margin:0 0 4px;
+    color:var(--ink);
+    text-shadow:0 2px 0 rgba(255,255,255,.5);
+  }
+  .hero .sub{
+    font-size:1.15rem;
+    font-weight:700;
+    color:var(--ocean-deep);
+    margin:0 0 20px;
+  }
+  .bob{
+    display:inline-block;
+    font-size:2.6rem;
+    animation:bob 3s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-10px) rotate(2deg);}
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:0 12px 30px rgba(2,22,37,.18);
+    padding:24px;
+  }
+  .setup-grid{
+    display:grid;
+    gap:18px;
+  }
+  .mode-choice{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width:560px){ .mode-choice{grid-template-columns:1fr;} }
+  .mode-card{
+    border:3px solid #E3ECEC;
+    border-radius:14px;
+    padding:16px;
+    cursor:pointer;
+    text-align:left;
+    background:var(--foam);
+    transition:border-color .15s, transform .1s;
+  }
+  .mode-card:hover{transform:translateY(-2px);}
+  .mode-card.active{border-color:var(--surface-gold); background:#FFF7E6;}
+  .mode-card h3{margin:0 0 6px; font-size:1.15rem;}
+  .mode-card p{margin:0; font-size:.92rem; line-height:1.4; color:#345;}
+  label.field-label{
+    font-weight:700;
+    font-family:'Baloo 2',sans-serif;
+    font-size:1rem;
+    display:block;
+    margin-bottom:8px;
+  }
+  .player-count{
+    display:flex;
+    gap:8px;
+  }
+  .count-btn{
+    flex:1;
+    padding:10px;
+    border-radius:12px;
+    border:2px solid #E3ECEC;
+    background:var(--foam);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    cursor:pointer;
+  }
+  .count-btn.active{
+    background:var(--ocean-mid);
+    border-color:var(--ocean-mid);
+    color:#fff;
+  }
+  .player-names{
+    display:grid;
+    gap:10px;
+  }
+  .player-name-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .swatch{
+    width:26px;height:26px;border-radius:50%;flex:none;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);
+  }
+  .player-name-row input{
+    flex:1;
+    padding:10px 12px;
+    border-radius:10px;
+    border:2px solid #E3ECEC;
+    font-family:'Atkinson Hyperlegible',sans-serif;
+    font-size:1rem;
+  }
+  .big-btn{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.2rem;
+    padding:14px 22px;
+    border-radius:16px;
+    border:none;
+    background:var(--coral);
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 6px 0 #C9463A;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .big-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #C9463A;}
+  .big-btn.secondary{
+    background:var(--ocean-mid);
+    box-shadow:0 6px 0 #14586A;
+  }
+  .big-btn.secondary:active{box-shadow:0 2px 0 #14586A;}
+  .big-btn:disabled{opacity:.45; cursor:not-allowed; box-shadow:none; transform:none;}
+  .rules-toggle{
+    background:none;
+    border:none;
+    color:var(--ocean-deep);
+    text-decoration:underline;
+    font-family:'Atkinson Hyperlegible',sans-serif;
+    font-size:.95rem;
+    cursor:pointer;
+    padding:0;
+  }
+  .rules-box{
+    background:var(--foam);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-top:12px;
+    font-size:.95rem;
+    line-height:1.55;
+    display:none;
+  }
+  .rules-box.open{display:block;}
+  .rules-box ul{padding-left:20px; margin:8px 0;}
+
+  /* ---------- GAME SCREEN ---------- */
+  #game{display:none;}
+  .top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .top-bar h1{font-size:1.5rem; margin:0;}
+  .link-btn{
+    background:none;
+    border:2px solid rgba(4,38,63,.25);
+    color:var(--ink);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .scoreboard{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .score-chip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.85);
+    border-radius:999px;
+    padding:6px 14px 6px 8px;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:.95rem;
+    border:3px solid transparent;
+  }
+  .score-chip.current{
+    border-color:var(--surface-gold);
+    background:#fff;
+  }
+  .score-chip .dot{width:16px;height:16px;border-radius:50%;}
+
+  .game-layout{
+    display:grid;
+    grid-template-columns:200px 1fr;
+    gap:26px;
+    align-items:start;
+  }
+  @media (max-width:760px){
+    .game-layout{grid-template-columns:1fr;}
+  }
+
+  /* board */
+  .board-panel{
+    background:rgba(255,255,255,.55);
+    border-radius:var(--radius);
+    padding:18px 10px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+  }
+  .board-title{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:.95rem;
+    margin-bottom:10px;
+    color:var(--ocean-deep);
+  }
+  .board{
+    position:relative;
+    width:190px;
+    background:linear-gradient(180deg,#EAF3F7 0%, #EAF3F7 50%, var(--basement-mid) 50%, var(--basement-deep) 100%);
+    border-radius:14px;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.6);
+    overflow:hidden;
+  }
+  .tick{
+    position:absolute;
+    left:0; right:0;
+    height:var(--unit);
+    display:flex;
+    align-items:center;
+    border-top:1px solid rgba(4,38,63,.08);
+    font-size:14px;
+    color:rgba(4,38,63,.6);
+    padding-left:10px;
+    font-family:'Atkinson Hyperlegible',sans-serif;
+    box-sizing:border-box;
+  }
+  .tick.negative{
+    /* sous-sol : fond sombre, texte clair pour rester lisible */
+    color:rgba(244,251,250,.95);
+    font-weight:600;
+    text-shadow:0 1px 3px rgba(2,22,37,.6);
+    border-top-color:rgba(244,251,250,.15);
+  }
+  .tick.zero{
+    border-top:2px solid var(--surface-gold);
+    color:var(--ink);
+    font-weight:700;
+    font-size:15px;
+    text-shadow:0 0 4px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.6);
+  }
+  .tick.zero::after{
+    content:"rez-de-chaussée";
+    position:absolute;
+    right:8px;
+    font-size:9px;
+    font-weight:400;
+    color:var(--ocean-deep);
+    letter-spacing:.2px;
+    text-shadow:0 0 4px rgba(255,255,255,.85);
+  }
+  .tick.clickable{
+    cursor:pointer;
+  }
+  .tick.clickable:hover, .tick.clickable:focus-visible{
+    background:rgba(255,255,255,.28);
+    outline:2px solid rgba(255,255,255,.7);
+    outline-offset:-2px;
+  }
+  .tick.clickable:active{
+    background:rgba(255,255,255,.42);
+  }
+  .tick.chosen-correct{
+    background:rgba(47,174,139,.6);
+    box-shadow:inset 0 0 0 2px var(--mint);
+    color:#fff;
+    text-shadow:0 1px 2px rgba(2,22,37,.65);
+  }
+  .tick.chosen-wrong{
+    background:rgba(255,104,89,.6);
+    box-shadow:inset 0 0 0 2px var(--coral);
+    color:#fff;
+    text-shadow:0 1px 2px rgba(2,22,37,.65);
+  }
+  .trail{
+    position:absolute;
+    left:50%;
+    width:5px;
+    background:var(--sub-color,#FF6859);
+    opacity:.5;
+    transform:translateX(-50%);
+    border-radius:4px;
+    transition:top .5s ease, height .5s ease;
+    pointer-events:none;
+  }
+  /* cabine d'ascenseur : dimensions fixes, tenue dans la hauteur d'une case (--unit)
+     pour qu'elle reste clairement associée à une seule case, jamais "entre deux".
+     pointer-events:none pour qu'elle ne bloque jamais le clic sur la case 0
+     (là où elle stationne pendant que l'enfant réfléchit en mode Défi). */
+  .submarine{
+    position:absolute;
+    left:50%;
+    width:46px;
+    height:28px;
+    box-sizing:border-box;
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:19px;
+    line-height:1;
+    background:rgba(255,255,255,.95);
+    border:2px solid var(--surface-gold);
+    border-radius:7px;
+    box-shadow:0 3px 7px rgba(2,22,37,.35);
+    transition:top .7s cubic-bezier(.4,0,.2,1);
+    z-index:5;
+  }
+
+  /* dice + controls */
+  .control-panel{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .dice-row{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+  }
+  .die{
+    width:86px;height:86px;
+    border-radius:18px;
+    background:var(--card);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.7rem;
+    box-shadow:0 6px 16px rgba(2,22,37,.2);
+    border:4px solid #5B7C99;
+  }
+  .die.b{border-color:#C98A3B;}
+  .die.pos{color:var(--mint);}
+  .die.neg{color:var(--coral);}
+  .die.zero{color:#7A8B99;}
+  .die.rolling{animation:shake .1s linear infinite;}
+  @keyframes shake{
+    0%{transform:rotate(-3deg);}
+    50%{transform:rotate(3deg);}
+    100%{transform:rotate(-3deg);}
+  }
+
+  .equation-card{
+    background:var(--card);
+    border-radius:16px;
+    padding:16px 18px;
+    min-height:96px;
+  }
+  .equation-card h3{margin:0 0 8px; font-size:.95rem; color:var(--ocean-deep);}
+  .eq-line{
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.15rem;
+    margin:4px 0;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .35s, transform .35s;
+  }
+  .eq-line.show{opacity:1; transform:translateY(0);}
+  .eq-final{
+    font-size:1.55rem;
+    font-weight:800;
+  }
+
+  .predict-box{
+    background:#FFF7E6;
+    border:2px dashed var(--surface-gold);
+    border-radius:14px;
+    padding:14px 16px;
+    display:none;
+  }
+  .predict-box.show{display:block;}
+  .predict-box h3{margin:0 0 10px; font-size:1rem;}
+  .predict-box .guess-hint{
+    margin:0;
+    font-size:.95rem;
+    line-height:1.5;
+    text-align:center;
+    color:#345;
+  }
+  .predict-box.alert{
+    border-color:var(--coral);
+    background:#FFF0EE;
+  }
+  .predict-box.alert h3{color:#C9463A;}
+  .feedback{
+    margin-top:10px;
+    font-weight:700;
+    font-family:'Baloo 2',sans-serif;
+    text-align:center;
+    font-size:1.05rem;
+  }
+  .feedback.correct{color:var(--mint);}
+  .feedback.wrong{color:var(--coral);}
+
+  .action-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .action-row .big-btn{flex:1;}
+
+  .log{
+    margin-top:6px;
+    font-size:.85rem;
+    color:#345;
+    max-height:110px;
+    overflow-y:auto;
+    background:rgba(255,255,255,.6);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .log div{padding:2px 0; border-bottom:1px dashed rgba(4,38,63,.1);}
+  .log div:last-child{border-bottom:none;}
+
+  footer{
+    text-align:center;
+    font-size:.8rem;
+    color:rgba(4,38,63,.55);
+    margin-top:40px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bob, .die.rolling{animation:none;}
+    .submarine, .trail, .eq-line{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <div id="setup">
+    <div class="hero">
+      <div class="bob">🛗</div>
+      <h1>Ascenseur !</h1>
+      <p class="sub">Le jeu des nombres relatifs</p>
+    </div>
+
+    <div class="card setup-grid">
+
+      <div>
+        <label class="field-label">Comment veux-tu jouer ?</label>
+        <div class="mode-choice">
+          <div class="mode-card active" data-mode="decouverte" id="cardDecouverte">
+            <h3>🔍 Découverte</h3>
+            <p>On lance les dés, on regarde l'ascenseur se déplacer, et on comprend le calcul ensemble. Idéal pour commencer.</p>
+          </div>
+          <div class="mode-card" data-mode="defi" id="cardDefi">
+            <h3>🏆 Défi</h3>
+            <p>Avant de voir le résultat, tu dois deviner à quel étage l'ascenseur va s'arrêter. Une bonne réponse = un point !</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Combien de joueurs ?</label>
+        <div class="player-count" id="playerCount">
+          <button class="count-btn active" data-n="1">1</button>
+          <button class="count-btn" data-n="2">2</button>
+          <button class="count-btn" data-n="3">3</button>
+          <button class="count-btn" data-n="4">4</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Prénoms</label>
+        <div class="player-names" id="playerNames"></div>
+      </div>
+
+      <div>
+        <button class="big-btn" id="startBtn" style="width:100%;">Appeler l'ascenseur ! 🛗</button>
+        <div style="text-align:center; margin-top:12px;">
+          <button class="rules-toggle" id="rulesToggle">Comment ça marche exactement ?</button>
+        </div>
+        <div class="rules-box" id="rulesBox">
+          <strong>Le principe (issu du vrai jeu de plateau) :</strong>
+          <ul>
+            <li>L'ascenseur part toujours de la case <strong>0</strong>, le rez-de-chaussée.</li>
+            <li>On lance deux dés spéciaux. Chaque dé donne un nombre <strong>relatif</strong> (positif ou négatif), par exemple <strong>−9</strong> ou <strong>+4</strong>.</li>
+            <li>L'ascenseur se déplace d'abord du premier nombre, puis, à partir de son nouvel étage, du deuxième nombre.</li>
+            <li>Positif = il monte les étages. Négatif = il descend au sous-sol.</li>
+            <li>L'étage où il s'arrête, c'est le résultat de l'addition des deux nombres !</li>
+          </ul>
+          <p>Exemple : on tire −10 puis +3. L'ascenseur descend d'abord à l'étage −10, puis remonte de 3 étages : il s'arrête à −7. Donc <strong>−10 + 3 = −7</strong>.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="game">
+    <div class="top-bar">
+      <h1>🛗 Ascenseur !</h1>
+      <button class="link-btn" id="backBtn">↺ Nouvelle partie</button>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="game-layout">
+
+      <div class="board-panel">
+        <div class="board-title" id="boardTitle">Position de l'ascenseur</div>
+        <div class="board" id="board" style="height:calc(35 * var(--unit) + 20px);">
+          <!-- ticks + submarine injected by JS -->
+        </div>
+      </div>
+
+      <div class="control-panel">
+
+        <div class="dice-row">
+          <div class="die a zero" id="dieA">?</div>
+          <div class="die b zero" id="dieB">?</div>
+        </div>
+
+        <div class="action-row">
+          <button class="big-btn" id="rollBtn">🎲 Lancer les dés</button>
+        </div>
+
+        <div class="predict-box" id="predictBox">
+          <h3>🤔 À quel étage va s'arrêter l'ascenseur ?</h3>
+          <p class="guess-hint">Compte les étages sur la grille, puis clique directement sur la case où tu penses qu'il va s'arrêter !</p>
+        </div>
+
+        <div class="predict-box alert" id="retryBox">
+          <h3 id="retryTitle">Pas tout à fait...</h3>
+          <div class="action-row">
+            <button class="big-btn secondary" id="retryBtn">🔁 Réessayer</button>
+            <button class="big-btn" id="showCorrectionBtn">👀 Voir la correction</button>
+          </div>
+        </div>
+
+        <div class="equation-card">
+          <h3>Le calcul</h3>
+          <div id="eqLines"></div>
+          <div class="feedback" id="feedback"></div>
+        </div>
+
+        <div class="action-row">
+          <button class="big-btn secondary" id="nextBtn" style="display:none;">Joueur suivant →</button>
+        </div>
+
+        <div class="log" id="log"></div>
+
+      </div>
+    </div>
+
+    <footer>Jeu original de plateau adapté en version web — pour apprendre les nombres relatifs en s'amusant.</footer>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- constants matching the physical dice ----
+  const DIE_A = [0,-1,2,-3,4,-5,6,-7,8,-9];
+  const DIE_B = [0,1,-2,3,-4,5,-6,7,-8,9];
+  const MIN_V = -17, MAX_V = 17;
+  const PLAYER_COLORS = ['#FF6859','#2FAE8B','#8B6BD0','#3FA7D6'];
+  const SUB_EMOJI = '🛗';
+
+  let state = {
+    mode:'decouverte',
+    playerCount:1,
+    players:[],
+    currentIndex:0,
+    rollValues:[0,0],
+    pending:false,
+    awaitingClick:false,
+    attempts:0,
+    target:null,
+    wrongTickEl:null,
+    currentPos:0
+  };
+
+  // ---------- SETUP SCREEN LOGIC ----------
+  const cardDecouverte = document.getElementById('cardDecouverte');
+  const cardDefi = document.getElementById('cardDefi');
+  const playerCountWrap = document.getElementById('playerCount');
+  const playerNamesWrap = document.getElementById('playerNames');
+  const rulesToggle = document.getElementById('rulesToggle');
+  const rulesBox = document.getElementById('rulesBox');
+
+  function selectMode(mode){
+    state.mode = mode;
+    cardDecouverte.classList.toggle('active', mode==='decouverte');
+    cardDefi.classList.toggle('active', mode==='defi');
+  }
+  cardDecouverte.addEventListener('click', ()=>selectMode('decouverte'));
+  cardDefi.addEventListener('click', ()=>selectMode('defi'));
+
+  rulesToggle.addEventListener('click', ()=>{
+    rulesBox.classList.toggle('open');
+    rulesToggle.textContent = rulesBox.classList.contains('open') ? 'Masquer les règles' : 'Comment ça marche exactement ?';
+  });
+
+  function renderNameInputs(){
+    playerNamesWrap.innerHTML = '';
+    for(let i=0;i<state.playerCount;i++){
+      const row = document.createElement('div');
+      row.className = 'player-name-row';
+      const swatch = document.createElement('div');
+      swatch.className = 'swatch';
+      swatch.style.background = PLAYER_COLORS[i];
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 16;
+      input.placeholder = 'Joueur ' + (i+1);
+      input.value = state.playerCount===1 ? 'Toi' : '';
+      input.dataset.idx = i;
+      row.appendChild(swatch);
+      row.appendChild(input);
+      playerNamesWrap.appendChild(row);
+    }
+  }
+  renderNameInputs();
+
+  playerCountWrap.querySelectorAll('.count-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      playerCountWrap.querySelectorAll('.count-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.playerCount = parseInt(btn.dataset.n,10);
+      renderNameInputs();
+    });
+  });
+
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    const inputs = playerNamesWrap.querySelectorAll('input');
+    state.players = [];
+    inputs.forEach((inp,i)=>{
+      state.players.push({
+        name: inp.value.trim() || ('Joueur ' + (i+1)),
+        color: PLAYER_COLORS[i],
+        score: 0
+      });
+    });
+    state.currentIndex = 0;
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('game').style.display = 'block';
+    buildBoard();
+    renderScoreboard();
+    resetTurnUI();
+    window.scrollTo(0,0);
+  });
+
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    document.getElementById('game').style.display = 'none';
+    document.getElementById('setup').style.display = 'block';
+    window.scrollTo(0,0);
+  });
+
+  // ---------- BOARD ----------
+  const boardEl = document.getElementById('board');
+  const unitPx = 32; // doit rester synchronisé avec --unit dans le CSS
+  const padTop = 10;
+  const BOARD_ROWS = MAX_V - MIN_V + 1;
+  const boardTotalHeight = BOARD_ROWS * unitPx + 20;
+
+  function valueToTop(v){
+    // haut de la case v (MAX_V en haut, MIN_V en bas) — sert au positionnement des étiquettes de case
+    return padTop + (MAX_V - v) * unitPx;
+  }
+
+  function valueToCenter(v){
+    // centre vertical de la case v — c'est ce point-là qu'il faut utiliser pour
+    // positionner la cabine d'ascenseur, sinon elle se retrouve sur la ligne
+    // de séparation entre deux cases au lieu d'être centrée dans la bonne case
+    return valueToTop(v) + unitPx / 2;
+  }
+
+  // aligne précisément la limite du dégradé (rez-de-chaussée / sous-sol)
+  // sur la position réelle de la case 0, plutôt qu'un 50% approximatif
+  (function alignBoardGradient(){
+    const zeroFraction = (valueToTop(0) / boardTotalHeight * 100).toFixed(2);
+    boardEl.style.background =
+      'linear-gradient(180deg, #EAF3F7 0%, #EAF3F7 ' + zeroFraction + '%, ' +
+      'var(--basement-mid) ' + zeroFraction + '%, var(--basement-deep) 100%)';
+  })();
+
+  function buildBoard(){
+    boardEl.innerHTML = '';
+    for(let v=MAX_V; v>=MIN_V; v--){
+      const tick = document.createElement('div');
+      tick.className = 'tick' + (v===0 ? ' zero' : (v<0 ? ' negative' : ''));
+      tick.dataset.value = v;
+      tick.style.top = valueToTop(v) + 'px';
+      // label only every value but keep small; show number
+      tick.textContent = (v>0? '+':'') + v;
+      boardEl.appendChild(tick);
+    }
+    // trail
+    const trail = document.createElement('div');
+    trail.id = 'trail';
+    trail.className = 'trail';
+    trail.style.setProperty('--sub-color', state.players[state.currentIndex].color);
+    trail.style.top = valueToCenter(0) + 'px';
+    trail.style.height = '0px';
+    boardEl.appendChild(trail);
+
+    // submarine
+    const sub = document.createElement('div');
+    sub.id = 'submarine';
+    sub.className = 'submarine';
+    sub.textContent = SUB_EMOJI;
+    sub.style.top = valueToCenter(0) + 'px';
+    boardEl.appendChild(sub);
+  }
+
+  function moveSubTo(v, withTrailFrom, durationMs){
+    const sub = document.getElementById('submarine');
+    const trail = document.getElementById('trail');
+    if(durationMs){
+      sub.style.transitionDuration = durationMs + 'ms';
+      trail.style.transitionDuration = durationMs + 'ms, ' + durationMs + 'ms';
+    }
+    sub.style.top = valueToCenter(v) + 'px';
+    if(withTrailFrom !== undefined){
+      const top1 = valueToCenter(Math.max(withTrailFrom, v));
+      const height = Math.abs(valueToCenter(withTrailFrom) - valueToCenter(v));
+      trail.style.top = top1 + 'px';
+      trail.style.height = height + 'px';
+    }
+  }
+
+  // durée du déplacement proportionnelle au nombre de cases parcourues,
+  // pour laisser largement le temps à l'enfant de suivre/compter le trajet
+  function stepDuration(from, to){
+    const dist = Math.abs(to - from);
+    return Math.min(4500, Math.max(1000, dist * 260));
+  }
+
+  function delay(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function setBoardClickable(flag){
+    boardEl.querySelectorAll('.tick').forEach(t => t.classList.toggle('clickable', flag));
+  }
+
+  function clearBoardHighlights(){
+    boardEl.querySelectorAll('.tick').forEach(t => t.classList.remove('chosen-correct','chosen-wrong'));
+  }
+
+  function findTickEl(v){
+    return boardEl.querySelector('.tick[data-value="' + v + '"]');
+  }
+
+  boardEl.addEventListener('click', (e)=>{
+    const tick = e.target.closest('.tick');
+    if(!tick || !state.awaitingClick) return;
+    handleGuessClick(parseInt(tick.dataset.value, 10), tick);
+  });
+
+  // ---------- SONS (synthétisés, pas de fichier audio externe) ----------
+  let audioCtx = null;
+  function getAudioCtx(){
+    if(!audioCtx){
+      try{
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }catch(e){ audioCtx = null; }
+    }
+    // certains navigateurs démarrent le contexte audio "en pause" tant qu'aucun
+    // geste utilisateur n'a eu lieu ; on le relance à chaque appel par sécurité
+    if(audioCtx && audioCtx.state === 'suspended'){
+      audioCtx.resume();
+    }
+    return audioCtx;
+  }
+
+  function playTone(freq, startTime, duration, type, gainPeak){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+  }
+
+  function playSuccessSound(){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    // petit arpège montant façon "bravo"
+    playTone(523.25, now,        0.16, 'triangle', 0.25); // do
+    playTone(659.25, now + 0.12, 0.16, 'triangle', 0.25); // mi
+    playTone(783.99, now + 0.24, 0.30, 'triangle', 0.28); // sol
+  }
+
+  function playErrorSound(){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    // buzzer bref et grave façon "erreur"
+    playTone(160, now,        0.22, 'sawtooth', 0.22);
+    playTone(110, now + 0.16, 0.24, 'sawtooth', 0.20);
+  }
+
+  // ---------- SCOREBOARD ----------
+  function renderScoreboard(){
+    const wrap = document.getElementById('scoreboard');
+    wrap.innerHTML = '';
+    if(state.players.length===1 && state.mode==='decouverte'){ wrap.style.display='none'; return; }
+    wrap.style.display = 'flex';
+    state.players.forEach((p,i)=>{
+      const chip = document.createElement('div');
+      chip.className = 'score-chip' + (i===state.currentIndex ? ' current' : '');
+      chip.innerHTML = '<span class="dot" style="background:'+p.color+'"></span>' + p.name + (state.mode==='defi' ? (' — ' + p.score + ' pt' + (p.score>1?'s':'')) : '');
+      wrap.appendChild(chip);
+    });
+  }
+
+  // ---------- TURN LOGIC ----------
+  const dieAEl = document.getElementById('dieA');
+  const dieBEl = document.getElementById('dieB');
+  const rollBtn = document.getElementById('rollBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const predictBox = document.getElementById('predictBox');
+  const retryBox = document.getElementById('retryBox');
+  const retryTitle = document.getElementById('retryTitle');
+  const eqLines = document.getElementById('eqLines');
+  const feedback = document.getElementById('feedback');
+  const logEl = document.getElementById('log');
+  const boardTitle = document.getElementById('boardTitle');
+
+  function currentPlayer(){ return state.players[state.currentIndex]; }
+
+  function resetTurnUI(){
+    eqLines.innerHTML = '';
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    predictBox.classList.remove('show');
+    retryBox.classList.remove('show');
+    nextBtn.style.display = 'none';
+    rollBtn.disabled = false;
+    rollBtn.textContent = '🎲 Lancer les dés';
+    dieAEl.textContent = '?'; dieAEl.className='die a zero';
+    dieBEl.textContent = '?'; dieBEl.className='die b zero';
+    state.awaitingClick = false;
+    state.attempts = 0;
+    state.target = null;
+    state.wrongTickEl = null;
+    state.currentPos = 0;
+    boardTitle.textContent = state.players.length>1
+      ? ('Au tour de ' + currentPlayer().name)
+      : "Position de l'ascenseur";
+    buildBoard();
+    renderScoreboard();
+  }
+
+  function fmt(n){ return (n>0? '+':'') + n; }
+
+  function formatDie(v){
+    if(v===0) return '0';
+    return (v>0?'+':'') + v;
+  }
+
+  function dieClassFor(v){
+    return v>0 ? 'pos' : (v<0 ? 'neg' : 'zero');
+  }
+
+  function addEqLine(html, isFinal){
+    const div = document.createElement('div');
+    div.className = 'eq-line' + (isFinal ? ' eq-final' : '');
+    div.innerHTML = html;
+    eqLines.appendChild(div);
+    requestAnimationFrame(()=> requestAnimationFrame(()=> div.classList.add('show')));
+    return div;
+  }
+
+  function logTurn(text){
+    const div = document.createElement('div');
+    div.textContent = text;
+    logEl.prepend(div);
+  }
+
+  rollBtn.addEventListener('click', ()=>{
+    if(state.pending) return;
+    state.pending = true;
+    rollBtn.disabled = true;
+    eqLines.innerHTML = '';
+    feedback.textContent = '';
+    nextBtn.style.display = 'none';
+    retryBox.classList.remove('show');
+    clearBoardHighlights();
+
+    const finalA = DIE_A[Math.floor(Math.random()*DIE_A.length)];
+    const finalB = DIE_B[Math.floor(Math.random()*DIE_B.length)];
+    state.rollValues = [finalA, finalB];
+
+    let ticks = 0;
+    dieAEl.classList.add('rolling');
+    dieBEl.classList.add('rolling');
+    const interval = setInterval(()=>{
+      ticks++;
+      const showA = DIE_A[Math.floor(Math.random()*DIE_A.length)];
+      const showB = DIE_B[Math.floor(Math.random()*DIE_B.length)];
+      dieAEl.textContent = formatDie(showA);
+      dieBEl.textContent = formatDie(showB);
+      if(ticks>=9){
+        clearInterval(interval);
+        dieAEl.classList.remove('rolling');
+        dieBEl.classList.remove('rolling');
+        dieAEl.textContent = formatDie(finalA);
+        dieAEl.className = 'die a ' + dieClassFor(finalA);
+        dieBEl.textContent = formatDie(finalB);
+        dieBEl.className = 'die b ' + dieClassFor(finalB);
+
+        const afterA = Math.max(MIN_V, Math.min(MAX_V, 0 + finalA));
+        const afterB = Math.max(MIN_V, Math.min(MAX_V, afterA + finalB));
+        state.target = {afterA, afterB};
+
+        (async () => {
+          // on rejoue : l'ascenseur doit d'abord redescendre/remonter au
+          // rez-de-chaussée avant que le nouveau calcul ne commence
+          if(state.currentPos !== 0){
+            const dReset = stepDuration(state.currentPos, 0);
+            moveSubTo(0, state.currentPos, dReset);
+            await delay(dReset + 300);
+            state.currentPos = 0;
+          }
+
+          // une fois l'ascenseur revenu au rez-de-chaussée, la traînée de
+          // l'ancien déplacement ne doit plus être visible
+          const trailEl = document.getElementById('trail');
+          trailEl.style.transitionDuration = '0s, 0s';
+          trailEl.style.top = valueToCenter(0) + 'px';
+          trailEl.style.height = '0px';
+
+          addEqLine('Départ : <strong>0</strong>');
+
+          if(state.mode==='defi'){
+            rollBtn.style.display = 'none';
+            startGuessPhase();
+          } else {
+            playOutMove(afterA, afterB, null);
+          }
+        })();
+      }
+    }, 70);
+  });
+
+  function startGuessPhase(){
+    state.awaitingClick = true;
+    state.attempts = 0;
+    predictBox.classList.add('show');
+    retryBox.classList.remove('show');
+    setBoardClickable(true);
+  }
+
+  function handleGuessClick(value, tickEl){
+    state.awaitingClick = false;
+    setBoardClickable(false);
+    state.attempts++;
+    predictBox.classList.remove('show');
+    const {afterA, afterB} = state.target;
+    if(value === afterB){
+      tickEl.classList.add('chosen-correct');
+      playSuccessSound();
+      playOutMove(afterA, afterB, {wasCorrect:true, firstTry: state.attempts===1});
+    } else {
+      tickEl.classList.add('chosen-wrong');
+      playErrorSound();
+      state.wrongTickEl = tickEl;
+      retryTitle.textContent = 'Pas tout à fait : tu as cliqué sur ' + fmt(value) + '.';
+      retryBox.classList.add('show');
+    }
+  }
+
+  document.getElementById('retryBtn').addEventListener('click', ()=>{
+    retryBox.classList.remove('show');
+    if(state.wrongTickEl){
+      state.wrongTickEl.classList.remove('chosen-wrong');
+      state.wrongTickEl = null;
+    }
+    state.awaitingClick = true;
+    setBoardClickable(true);
+    predictBox.classList.add('show');
+  });
+
+  document.getElementById('showCorrectionBtn').addEventListener('click', ()=>{
+    retryBox.classList.remove('show');
+    const correctTick = findTickEl(state.target.afterB);
+    if(correctTick) correctTick.classList.add('chosen-correct');
+    playOutMove(state.target.afterA, state.target.afterB, {wasCorrect:false, firstTry:false});
+  });
+
+  async function playOutMove(afterA, afterB, guessMeta){
+    const [a,b] = state.rollValues;
+
+    await delay(400);
+    const d1 = stepDuration(0, afterA);
+    moveSubTo(afterA, 0, d1);
+    addEqLine('Étape 1 : 0 ' + (a>=0?'+ ':'') + a + ' = <strong>' + afterA + '</strong>');
+    await delay(d1 + 500);
+
+    const d2 = stepDuration(afterA, afterB);
+    moveSubTo(afterB, afterA, d2);
+    addEqLine('Étape 2 : ' + afterA + ' ' + (b>=0?'+ ':'') + b + ' = <strong>' + afterB + '</strong>');
+    await delay(d2 + 500);
+
+    state.currentPos = afterB;
+    addEqLine('Résultat final : <strong>' + fmt(a) + ' + ' + fmt(b) + ' = ' + afterB + '</strong>', true);
+
+    if(state.mode==='defi' && guessMeta){
+      if(guessMeta.wasCorrect && guessMeta.firstTry){
+        currentPlayer().score += 1;
+        feedback.textContent = '🎉 Bravo ! Bonne prédiction du premier coup, +1 point !';
+        feedback.className = 'feedback correct';
+        logTurn(currentPlayer().name + ' : ' + fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(afterB) + ' ✓ (1er essai)');
+      } else if(guessMeta.wasCorrect && !guessMeta.firstTry){
+        feedback.textContent = 'Bien vu à la deuxième tentative ! Pas de point cette fois, mais c\'est compris.';
+        feedback.className = 'feedback correct';
+        logTurn(currentPlayer().name + ' : ' + fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(afterB) + ' ✓ (2e essai)');
+      } else {
+        feedback.textContent = 'La bonne réponse était ' + fmt(afterB) + '.';
+        feedback.className = 'feedback wrong';
+        logTurn(currentPlayer().name + ' : ' + fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(afterB) + ' (correction affichée)');
+      }
+      renderScoreboard();
+    } else {
+      logTurn((state.players.length>1 ? currentPlayer().name + ' : ' : '') + fmt(a) + ' + ' + fmt(b) + ' = ' + fmt(afterB));
+    }
+
+    rollBtn.style.display = 'inline-block';
+    nextBtn.style.display = state.players.length>1 ? 'inline-block' : 'none';
+    rollBtn.textContent = state.players.length>1 ? 'Relancer (même joueur)' : '🎲 Relancer les dés';
+    rollBtn.disabled = false;
+    state.pending = false;
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    state.currentIndex = (state.currentIndex+1) % state.players.length;
+    resetTurnUI();
+  });
+
+})();
+</script>
+</body>
+</html>

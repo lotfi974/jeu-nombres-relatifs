@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascenseur Collège ! — Calcul littéral</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#04263F;
+    --ocean-deep:#0B4F6C;
+    --ocean-mid:#1C7C93;
+    --sky:#CFEFEA;
+    --surface-gold:#F5B942;
+    --foam:#F4FBFA;
+    --card:#FFFFFF;
+    --coral:#FF6859;
+    --mint:#2FAE8B;
+    --violet:#8B6BD0;
+    --skyblue:#3FA7D6;
+    --basement-mid:#5B6472;
+    --basement-deep:#1E232C;
+    --radius:18px;
+    --unit:24px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:'Atkinson Hyperlegible', sans-serif;
+    color:var(--ink);
+    background:linear-gradient(180deg,var(--sky) 0%,var(--sky) 45%,#BFE0EF 100%);
+    background-attachment:fixed;
+    min-height:100vh;
+  }
+  h1,h2,h3,.display{
+    font-family:'Baloo 2', sans-serif;
+  }
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:28px 18px 60px;
+  }
+  /* ---------- HERO / SETUP ---------- */
+  .hero{
+    text-align:center;
+    padding:20px 0 8px;
+  }
+  .hero h1{
+    font-size:clamp(2rem,6vw,3.2rem);
+    font-weight:800;
+    margin:0 0 4px;
+    color:var(--ink);
+    text-shadow:0 2px 0 rgba(255,255,255,.5);
+  }
+  .hero .sub{
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--ocean-deep);
+    margin:0 0 20px;
+  }
+  .bob{
+    display:inline-block;
+    font-size:2.6rem;
+    animation:bob 3s ease-in-out infinite;
+  }
+  @keyframes bob{
+    0%,100%{transform:translateY(0) rotate(-2deg);}
+    50%{transform:translateY(-10px) rotate(2deg);}
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:0 12px 30px rgba(2,22,37,.18);
+    padding:24px;
+  }
+  .setup-grid{
+    display:grid;
+    gap:18px;
+  }
+  .mode-choice{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width:560px){ .mode-choice{grid-template-columns:1fr;} }
+  .mode-card{
+    border:3px solid #E3ECEC;
+    border-radius:14px;
+    padding:16px;
+    cursor:pointer;
+    text-align:left;
+    background:var(--foam);
+    transition:border-color .15s, transform .1s;
+  }
+  .mode-card:hover{transform:translateY(-2px);}
+  .mode-card.active{border-color:var(--surface-gold); background:#FFF7E6;}
+  .mode-card h3{margin:0 0 6px; font-size:1.15rem;}
+  .mode-card p{margin:0; font-size:.92rem; line-height:1.4; color:#345;}
+  label.field-label{
+    font-weight:700;
+    font-family:'Baloo 2',sans-serif;
+    font-size:1rem;
+    display:block;
+    margin-bottom:8px;
+  }
+  .player-count{
+    display:flex;
+    gap:8px;
+  }
+  .count-btn{
+    flex:1;
+    padding:10px;
+    border-radius:12px;
+    border:2px solid #E3ECEC;
+    background:var(--foam);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.1rem;
+    cursor:pointer;
+  }
+  .count-btn.active{
+    background:var(--ocean-mid);
+    border-color:var(--ocean-mid);
+    color:#fff;
+  }
+  .player-names{
+    display:grid;
+    gap:10px;
+  }
+  .player-name-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  .swatch{
+    width:26px;height:26px;border-radius:50%;flex:none;
+    box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);
+  }
+  .player-name-row input{
+    flex:1;
+    padding:10px 12px;
+    border-radius:10px;
+    border:2px solid #E3ECEC;
+    font-family:'Atkinson Hyperlegible',sans-serif;
+    font-size:1rem;
+  }
+  .big-btn{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.2rem;
+    padding:14px 22px;
+    border-radius:16px;
+    border:none;
+    background:var(--coral);
+    color:#fff;
+    cursor:pointer;
+    box-shadow:0 6px 0 #C9463A;
+    transition:transform .08s, box-shadow .08s;
+  }
+  .big-btn:active{transform:translateY(4px); box-shadow:0 2px 0 #C9463A;}
+  .big-btn.secondary{
+    background:var(--ocean-mid);
+    box-shadow:0 6px 0 #14586A;
+  }
+  .big-btn.secondary:active{box-shadow:0 2px 0 #14586A;}
+  .big-btn:disabled{opacity:.45; cursor:not-allowed; box-shadow:none; transform:none;}
+  .rules-toggle{
+    background:none;
+    border:none;
+    color:var(--ocean-deep);
+    text-decoration:underline;
+    font-family:'Atkinson Hyperlegible',sans-serif;
+    font-size:.95rem;
+    cursor:pointer;
+    padding:0;
+  }
+  .rules-box{
+    background:var(--foam);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-top:12px;
+    font-size:.95rem;
+    line-height:1.55;
+    display:none;
+  }
+  .rules-box.open{display:block;}
+  .rules-box ul{padding-left:20px; margin:8px 0;}
+  .rules-box .swatch-inline{
+    display:inline-block; width:12px; height:12px; border-radius:50%;
+    margin-right:4px; vertical-align:middle;
+  }
+
+  /* ---------- GAME SCREEN ---------- */
+  #game{display:none;}
+  .top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:10px;
+    margin-bottom:16px;
+  }
+  .top-bar h1{font-size:1.5rem; margin:0;}
+  .link-btn{
+    background:none;
+    border:2px solid rgba(4,38,63,.25);
+    color:var(--ink);
+    font-family:'Baloo 2',sans-serif;
+    font-weight:600;
+    padding:8px 14px;
+    border-radius:10px;
+    cursor:pointer;
+  }
+  .scoreboard{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+  }
+  .score-chip{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:rgba(255,255,255,.85);
+    border-radius:999px;
+    padding:6px 14px 6px 8px;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:.95rem;
+    border:3px solid transparent;
+  }
+  .score-chip.current{
+    border-color:var(--surface-gold);
+    background:#fff;
+  }
+  .score-chip .dot{width:16px;height:16px;border-radius:50%;}
+
+  .board-title-main{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1rem;
+    text-align:center;
+    margin-bottom:12px;
+    color:var(--ocean-deep);
+  }
+
+  /* trois grilles côte à côte */
+  .tracks-row{
+    display:flex;
+    gap:16px;
+    overflow-x:auto;
+    padding:6px 4px 14px;
+    justify-content:center;
+  }
+  .track-panel{
+    flex:0 0 auto;
+    background:rgba(255,255,255,.55);
+    border-radius:var(--radius);
+    padding:14px 8px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    box-shadow:0 0 0 3px transparent;
+    transition:box-shadow .25s, opacity .25s;
+  }
+  .track-panel.active-track{
+    box-shadow:0 0 0 3px var(--track-color), 0 10px 22px rgba(2,22,37,.18);
+    background:rgba(255,255,255,.75);
+  }
+  .track-panel.inactive-track{ opacity:.5; }
+  .track-label{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:.9rem;
+    margin-bottom:8px;
+    color:var(--track-color);
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .track-label .swatch-dot{
+    width:12px;height:12px;border-radius:50%;
+    background:var(--track-color);
+    flex:none;
+  }
+  .board{
+    position:relative;
+    width:118px;
+    border-radius:14px;
+    box-shadow:inset 0 0 0 3px rgba(255,255,255,.6);
+    overflow:hidden;
+  }
+  .tick{
+    position:absolute;
+    left:0; right:0;
+    height:var(--unit);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    border-top:1px solid rgba(4,38,63,.08);
+    font-size:11px;
+    color:rgba(4,38,63,.6);
+    font-family:'Atkinson Hyperlegible',sans-serif;
+    box-sizing:border-box;
+  }
+  .tick.negative{
+    color:rgba(244,251,250,.95);
+    font-weight:600;
+    text-shadow:0 1px 3px rgba(2,22,37,.6);
+    border-top-color:rgba(244,251,250,.15);
+  }
+  .tick.zero{
+    border-top:2px solid var(--surface-gold);
+    color:var(--ink);
+    font-weight:700;
+    font-size:12px;
+    text-shadow:0 0 4px rgba(255,255,255,.9), 0 0 8px rgba(255,255,255,.6);
+  }
+  .tick.clickable{ cursor:pointer; }
+  .tick.clickable:hover, .tick.clickable:focus-visible{
+    background:rgba(255,255,255,.28);
+    outline:2px solid rgba(255,255,255,.7);
+    outline-offset:-2px;
+  }
+  .tick.clickable:active{ background:rgba(255,255,255,.42); }
+  .tick.chosen-correct{
+    background:rgba(47,174,139,.6);
+    box-shadow:inset 0 0 0 2px var(--mint);
+    color:#fff;
+    text-shadow:0 1px 2px rgba(2,22,37,.65);
+  }
+  .tick.chosen-wrong{
+    background:rgba(255,104,89,.6);
+    box-shadow:inset 0 0 0 2px var(--coral);
+    color:#fff;
+    text-shadow:0 1px 2px rgba(2,22,37,.65);
+  }
+  .trail{
+    position:absolute;
+    left:50%;
+    width:4px;
+    background:var(--track-color,#FF6859);
+    opacity:.5;
+    transform:translateX(-50%);
+    border-radius:4px;
+    transition:top .5s ease, height .5s ease;
+    pointer-events:none;
+  }
+  .cab{
+    position:absolute;
+    left:50%;
+    width:38px;
+    height:20px;
+    box-sizing:border-box;
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:14px;
+    line-height:1;
+    background:rgba(255,255,255,.95);
+    border:2px solid var(--track-color,#F5B942);
+    border-radius:6px;
+    box-shadow:0 3px 6px rgba(2,22,37,.35);
+    transition:top .7s cubic-bezier(.4,0,.2,1);
+    z-index:5;
+  }
+
+  /* dice + controls */
+  .control-panel{
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+    max-width:640px;
+    margin:0 auto;
+  }
+  .dice-groups{
+    display:flex;
+    gap:22px;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+  .dice-group{ text-align:center; }
+  .dice-group .group-label{
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:.85rem;
+    margin-bottom:6px;
+    color:var(--track-color);
+  }
+  .dice-row{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+  }
+  .die{
+    width:66px;height:66px;
+    border-radius:14px;
+    background:var(--card);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'Baloo 2',sans-serif;
+    font-weight:700;
+    font-size:1.15rem;
+    box-shadow:0 6px 16px rgba(2,22,37,.2);
+    border:3px solid var(--track-color,#5B7C99);
+  }
+  .die.pos{color:var(--mint);}
+  .die.neg{color:var(--coral);}
+  .die.zero{color:#7A8B99;}
+  .die.rolling{animation:shake .1s linear infinite;}
+  @keyframes shake{
+    0%{transform:rotate(-3deg);}
+    50%{transform:rotate(3deg);}
+    100%{transform:rotate(-3deg);}
+  }
+
+  .equation-card{
+    background:var(--card);
+    border-radius:16px;
+    padding:16px 18px;
+    min-height:96px;
+  }
+  .equation-card h3{margin:0 0 8px; font-size:.95rem; color:var(--ocean-deep);}
+  .eq-line{
+    font-family:'Baloo 2',sans-serif;
+    font-size:1.02rem;
+    margin:4px 0;
+    opacity:0;
+    transform:translateY(6px);
+    transition:opacity .35s, transform .35s;
+  }
+  .eq-line.show{opacity:1; transform:translateY(0);}
+  .eq-final{
+    font-size:1.35rem;
+    font-weight:800;
+    margin-top:8px;
+  }
+  .track-heading{
+    font-weight:700;
+    font-size:.85rem;
+    text-transform:uppercase;
+    letter-spacing:.03em;
+    margin-top:10px;
+  }
+
+  .predict-box{
+    background:#FFF7E6;
+    border:2px dashed var(--surface-gold);
+    border-radius:14px;
+    padding:14px 16px;
+    display:none;
+  }
+  .predict-box.show{display:block;}
+  .predict-box h3{margin:0 0 10px; font-size:1rem;}
+  .predict-box .guess-hint{
+    margin:0;
+    font-size:.95rem;
+    line-height:1.5;
+    text-align:center;
+    color:#345;
+  }
+  .predict-box.alert{
+    border-color:var(--coral);
+    background:#FFF0EE;
+  }
+  .predict-box.alert h3{color:#C9463A;}
+  .feedback{
+    margin-top:10px;
+    font-weight:700;
+    font-family:'Baloo 2',sans-serif;
+    text-align:center;
+    font-size:1.05rem;
+  }
+  .feedback.correct{color:var(--mint);}
+  .feedback.wrong{color:var(--coral);}
+
+  .action-row{
+    display:flex;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .action-row .big-btn{flex:1;}
+
+  .log{
+    margin-top:6px;
+    font-size:.85rem;
+    color:#345;
+    max-height:130px;
+    overflow-y:auto;
+    background:rgba(255,255,255,.6);
+    border-radius:10px;
+    padding:10px 12px;
+  }
+  .log div{padding:2px 0; border-bottom:1px dashed rgba(4,38,63,.1);}
+  .log div:last-child{border-bottom:none;}
+
+  footer{
+    text-align:center;
+    font-size:.8rem;
+    color:rgba(4,38,63,.55);
+    margin-top:40px;
+  }
+
+  /* couleurs par grille */
+  .track-gris{ --track-color:#6B7280; }
+  .track-x   { --track-color:#2F80D6; }
+  .track-x2  { --track-color:#E5484D; }
+
+  @media (prefers-reduced-motion: reduce){
+    .bob, .die.rolling{animation:none;}
+    .cab, .trail, .eq-line, .track-panel{transition:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- ============ SETUP SCREEN ============ -->
+  <div id="setup">
+    <div class="hero">
+      <div class="bob">🛗</div>
+      <h1>Ascenseur Collège !</h1>
+      <p class="sub">Calcul littéral — réduire et ordonner ax² + bx + c</p>
+    </div>
+
+    <div class="card setup-grid">
+
+      <div>
+        <label class="field-label">Comment veux-tu jouer ?</label>
+        <div class="mode-choice">
+          <div class="mode-card active" data-mode="decouverte" id="cardDecouverte">
+            <h3>🔍 Découverte</h3>
+            <p>On lance les 6 dés, on regarde les trois ascenseurs (nombres, x et x²) se déplacer l'un après l'autre, et on lit l'expression réduite à la fin.</p>
+          </div>
+          <div class="mode-card" data-mode="defi" id="cardDefi">
+            <h3>🏆 Défi</h3>
+            <p>Avant chaque révélation, devine où va s'arrêter chaque ascenseur. Jusqu'à 3 points par lancer, un par grille !</p>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Combien de joueurs ?</label>
+        <div class="player-count" id="playerCount">
+          <button class="count-btn active" data-n="1">1</button>
+          <button class="count-btn" data-n="2">2</button>
+          <button class="count-btn" data-n="3">3</button>
+          <button class="count-btn" data-n="4">4</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="field-label">Prénoms</label>
+        <div class="player-names" id="playerNames"></div>
+      </div>
+
+      <div>
+        <button class="big-btn" id="startBtn" style="width:100%;">Appeler les ascenseurs ! 🛗</button>
+        <div style="text-align:center; margin-top:12px;">
+          <button class="rules-toggle" id="rulesToggle">Comment ça marche exactement ?</button>
+        </div>
+        <div class="rules-box" id="rulesBox">
+          <strong>Le principe (variante calcul littéral du jeu de plateau) :</strong>
+          <ul>
+            <li><span class="swatch-inline" style="background:#6B7280;"></span>Un ascenseur <strong>gris</strong> pour les nombres, <span class="swatch-inline" style="background:#2F80D6;"></span>un <strong>bleu</strong> pour les x, <span class="swatch-inline" style="background:#E5484D;"></span>un <strong>rouge</strong> pour les x² : les trois jouent en même temps.</li>
+            <li>On lance <strong>6 dés</strong> d'un coup (2 gris, 2 bleus, 2 rouges). Chaque dé donne un nombre relatif, en unités, en x ou en x² selon sa couleur.</li>
+            <li>Chaque ascenseur part de <strong>0</strong> et se déplace en deux temps sur sa propre grille, avec ses deux dés de couleur — exactement comme dans le jeu simple.</li>
+            <li>L'étage final de chaque ascenseur donne un coefficient : le rouge pour x², le bleu pour x, le gris pour le nombre seul.</li>
+            <li>Ensemble, les trois résultats forment l'expression <strong>réduite et ordonnée</strong> ax² + bx + c.</li>
+          </ul>
+          <p>Exemple : l'ascenseur rouge s'arrête à −5, le bleu à −1, le gris à −3. L'expression réduite et ordonnée est <strong>−5x² − x − 3</strong>.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============ GAME SCREEN ============ -->
+  <div id="game">
+    <div class="top-bar">
+      <h1>🛗 Ascenseur Collège !</h1>
+      <button class="link-btn" id="backBtn">↺ Nouvelle partie</button>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="board-title-main" id="boardTitle">Position des ascenseurs</div>
+
+    <div class="tracks-row">
+      <div class="track-panel track-gris" id="panel-gris">
+        <div class="track-label"><span class="swatch-dot"></span>Nombres</div>
+        <div class="board" id="board-gris"></div>
+      </div>
+      <div class="track-panel track-x" id="panel-x">
+        <div class="track-label"><span class="swatch-dot"></span>x</div>
+        <div class="board" id="board-x"></div>
+      </div>
+      <div class="track-panel track-x2" id="panel-x2">
+        <div class="track-label"><span class="swatch-dot"></span>x²</div>
+        <div class="board" id="board-x2"></div>
+      </div>
+    </div>
+
+    <div class="control-panel">
+
+      <div class="dice-groups">
+        <div class="dice-group track-gris">
+          <div class="group-label">Nombres</div>
+          <div class="dice-row">
+            <div class="die zero" id="dieA-gris">?</div>
+            <div class="die zero" id="dieB-gris">?</div>
+          </div>
+        </div>
+        <div class="dice-group track-x">
+          <div class="group-label">x</div>
+          <div class="dice-row">
+            <div class="die zero" id="dieA-x">?</div>
+            <div class="die zero" id="dieB-x">?</div>
+          </div>
+        </div>
+        <div class="dice-group track-x2">
+          <div class="group-label">x²</div>
+          <div class="dice-row">
+            <div class="die zero" id="dieA-x2">?</div>
+            <div class="die zero" id="dieB-x2">?</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="big-btn" id="rollBtn">🎲 Lancer les 6 dés</button>
+      </div>
+
+      <div class="predict-box" id="predictBox">
+        <h3 id="predictTitle">🤔 Où va s'arrêter l'ascenseur ?</h3>
+        <p class="guess-hint">Compte les étages sur la grille en surbrillance, puis clique directement sur la case où tu penses qu'il va s'arrêter !</p>
+      </div>
+
+      <div class="predict-box alert" id="retryBox">
+        <h3 id="retryTitle">Pas tout à fait...</h3>
+        <div class="action-row">
+          <button class="big-btn secondary" id="retryBtn">🔁 Réessayer</button>
+          <button class="big-btn" id="showCorrectionBtn">👀 Voir la correction</button>
+        </div>
+      </div>
+
+      <div class="equation-card">
+        <h3>Le calcul</h3>
+        <div id="eqLines"></div>
+        <div class="feedback" id="feedback"></div>
+      </div>
+
+      <div class="action-row">
+        <button class="big-btn secondary" id="nextBtn" style="display:none;">Joueur suivant →</button>
+      </div>
+
+      <div class="log" id="log"></div>
+
+    </div>
+  </div>
+
+  <footer>Jeu original de plateau adapté en version web — variante calcul littéral, niveau collège.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- constantes correspondant aux dés physiques (identiques pour les 3 couleurs,
+  // seul le suffixe affiché change : rien, "x" ou "x²") ----
+  const DIE_A = [0,-1,2,-3,4,-5,6,-7,8,-9];
+  const DIE_B = [0,1,-2,3,-4,5,-6,7,-8,9];
+  const MIN_V = -17, MAX_V = 17;
+  const PLAYER_COLORS = ['#FF6859','#2FAE8B','#8B6BD0','#3FA7D6'];
+  const CAB_EMOJI = '🛗';
+
+  const TRACK_DEFS = [
+    {key:'gris', label:'Nombres', suffix:'',   accent:'#6B7280'},
+    {key:'x',    label:'x',       suffix:'x',  accent:'#2F80D6'},
+    {key:'x2',   label:'x²',      suffix:'x²', accent:'#E5484D'}
+  ];
+
+  let state = {
+    mode:'decouverte',
+    playerCount:1,
+    players:[],
+    currentIndex:0,
+    pending:false,
+    activeTrack:null
+  };
+
+  // ---------- SETUP SCREEN LOGIC ----------
+  const cardDecouverte = document.getElementById('cardDecouverte');
+  const cardDefi = document.getElementById('cardDefi');
+  const playerCountWrap = document.getElementById('playerCount');
+  const playerNamesWrap = document.getElementById('playerNames');
+  const rulesToggle = document.getElementById('rulesToggle');
+  const rulesBox = document.getElementById('rulesBox');
+
+  function selectMode(mode){
+    state.mode = mode;
+    cardDecouverte.classList.toggle('active', mode==='decouverte');
+    cardDefi.classList.toggle('active', mode==='defi');
+  }
+  cardDecouverte.addEventListener('click', ()=>selectMode('decouverte'));
+  cardDefi.addEventListener('click', ()=>selectMode('defi'));
+
+  rulesToggle.addEventListener('click', ()=>{
+    rulesBox.classList.toggle('open');
+    rulesToggle.textContent = rulesBox.classList.contains('open') ? 'Masquer les règles' : 'Comment ça marche exactement ?';
+  });
+
+  function renderNameInputs(){
+    playerNamesWrap.innerHTML = '';
+    for(let i=0;i<state.playerCount;i++){
+      const row = document.createElement('div');
+      row.className = 'player-name-row';
+      const swatch = document.createElement('div');
+      swatch.className = 'swatch';
+      swatch.style.background = PLAYER_COLORS[i];
+      const input = document.createElement('input');
+      input.type = 'text';
+      input.maxLength = 16;
+      input.placeholder = 'Joueur ' + (i+1);
+      input.value = state.playerCount===1 ? 'Toi' : '';
+      input.dataset.idx = i;
+      row.appendChild(swatch);
+      row.appendChild(input);
+      playerNamesWrap.appendChild(row);
+    }
+  }
+  renderNameInputs();
+
+  playerCountWrap.querySelectorAll('.count-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      playerCountWrap.querySelectorAll('.count-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      state.playerCount = parseInt(btn.dataset.n,10);
+      renderNameInputs();
+    });
+  });
+
+  document.getElementById('startBtn').addEventListener('click', ()=>{
+    const inputs = playerNamesWrap.querySelectorAll('input');
+    state.players = [];
+    inputs.forEach((inp,i)=>{
+      state.players.push({
+        name: inp.value.trim() || ('Joueur ' + (i+1)),
+        color: PLAYER_COLORS[i],
+        score: 0
+      });
+    });
+    state.currentIndex = 0;
+    document.getElementById('setup').style.display = 'none';
+    document.getElementById('game').style.display = 'block';
+    tracks.forEach(buildTrackBoard);
+    resetTurnUI();
+    renderScoreboard();
+    window.scrollTo(0,0);
+  });
+
+  document.getElementById('backBtn').addEventListener('click', ()=>{
+    document.getElementById('game').style.display = 'none';
+    document.getElementById('setup').style.display = 'block';
+    window.scrollTo(0,0);
+  });
+
+  // ---------- GÉOMÉTRIE DES GRILLES (partagée par les 3 pistes) ----------
+  const unitPx = 24; // doit rester synchronisé avec --unit dans le CSS
+  const padTop = 8;
+  const BOARD_ROWS = MAX_V - MIN_V + 1;
+  const boardTotalHeight = BOARD_ROWS * unitPx + padTop*2;
+
+  function valueToTop(v){
+    return padTop + (MAX_V - v) * unitPx;
+  }
+  function valueToCenter(v){
+    return valueToTop(v) + unitPx / 2;
+  }
+
+  // ---------- PISTES (une par couleur) ----------
+  function makeTrack(def){
+    return {
+      key: def.key,
+      label: def.label,
+      suffix: def.suffix,
+      accent: def.accent,
+      boardEl: document.getElementById('board-' + def.key),
+      panelEl: document.getElementById('panel-' + def.key),
+      dieAEl: document.getElementById('dieA-' + def.key),
+      dieBEl: document.getElementById('dieB-' + def.key),
+      currentPos: 0,
+      target: null,
+      rollValues: [0,0],
+      attempts: 0,
+      awaitingClick: false,
+      wrongTickEl: null,
+      lastGuessMeta: null,
+      cabEl: null,
+      trailEl: null,
+      _resolveGuess: null
+    };
+  }
+  const tracks = TRACK_DEFS.map(makeTrack);
+  const trackByKey = {};
+  tracks.forEach(t => trackByKey[t.key] = t);
+
+  function buildTrackBoard(track){
+    track.boardEl.innerHTML = '';
+    track.boardEl.style.height = (BOARD_ROWS * unitPx + padTop*2) + 'px';
+
+    const zeroFraction = (valueToTop(0) / boardTotalHeight * 100).toFixed(2);
+    track.boardEl.style.background =
+      'linear-gradient(180deg, #EAF3F7 0%, #EAF3F7 ' + zeroFraction + '%, ' +
+      'var(--basement-mid) ' + zeroFraction + '%, var(--basement-deep) 100%)';
+
+    for(let v=MAX_V; v>=MIN_V; v--){
+      const tick = document.createElement('div');
+      tick.className = 'tick' + (v===0 ? ' zero' : (v<0 ? ' negative' : ''));
+      tick.dataset.value = v;
+      tick.style.top = valueToTop(v) + 'px';
+      tick.textContent = (v>0? '+':'') + v;
+      track.boardEl.appendChild(tick);
+    }
+
+    const trail = document.createElement('div');
+    trail.className = 'trail';
+    trail.style.top = valueToCenter(0) + 'px';
+    trail.style.height = '0px';
+    track.boardEl.appendChild(trail);
+    track.trailEl = trail;
+
+    const cab = document.createElement('div');
+    cab.className = 'cab';
+    cab.textContent = CAB_EMOJI;
+    cab.style.top = valueToCenter(0) + 'px';
+    track.boardEl.appendChild(cab);
+    track.cabEl = cab;
+
+    track.currentPos = 0;
+    track.target = null;
+    track.attempts = 0;
+    track.awaitingClick = false;
+    track.wrongTickEl = null;
+    track.lastGuessMeta = null;
+  }
+
+  function moveTrackTo(track, v, fromV, durationMs){
+    if(durationMs){
+      track.cabEl.style.transitionDuration = durationMs + 'ms';
+      track.trailEl.style.transitionDuration = durationMs + 'ms, ' + durationMs + 'ms';
+    }
+    track.cabEl.style.top = valueToCenter(v) + 'px';
+    if(fromV !== undefined){
+      const top1 = valueToCenter(Math.max(fromV, v));
+      const height = Math.abs(valueToCenter(fromV) - valueToCenter(v));
+      track.trailEl.style.top = top1 + 'px';
+      track.trailEl.style.height = height + 'px';
+    }
+  }
+
+  // durée du déplacement proportionnelle au nombre de cases parcourues
+  function stepDuration(from, to){
+    const dist = Math.abs(to - from);
+    return Math.min(4500, Math.max(1000, dist * 260));
+  }
+  function delay(ms){
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
+
+  function setTrackClickable(track, flag){
+    track.boardEl.querySelectorAll('.tick').forEach(t => t.classList.toggle('clickable', flag));
+  }
+  function clearTrackHighlights(track){
+    track.boardEl.querySelectorAll('.tick').forEach(t => t.classList.remove('chosen-correct','chosen-wrong'));
+  }
+  function findTickEl(track, v){
+    return track.boardEl.querySelector('.tick[data-value="' + v + '"]');
+  }
+  function highlightActiveTrack(track){
+    tracks.forEach(t => {
+      t.panelEl.classList.toggle('active-track', t===track);
+      t.panelEl.classList.toggle('inactive-track', t!==track);
+    });
+  }
+  function clearActiveTrackHighlight(){
+    tracks.forEach(t => t.panelEl.classList.remove('active-track','inactive-track'));
+  }
+
+  tracks.forEach(track => {
+    track.boardEl.addEventListener('click', (e)=>{
+      const tick = e.target.closest('.tick');
+      if(!tick || !track.awaitingClick) return;
+      handleGuessClick(track, parseInt(tick.dataset.value, 10), tick);
+    });
+  });
+
+  // ---------- SONS (synthétisés, pas de fichier audio externe) ----------
+  let audioCtx = null;
+  function getAudioCtx(){
+    if(!audioCtx){
+      try{ audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
+      catch(e){ audioCtx = null; }
+    }
+    if(audioCtx && audioCtx.state === 'suspended'){ audioCtx.resume(); }
+    return audioCtx;
+  }
+  function playTone(freq, startTime, duration, type, gainPeak){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, startTime);
+    gain.gain.setValueAtTime(0, startTime);
+    gain.gain.linearRampToValueAtTime(gainPeak, startTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(startTime);
+    osc.stop(startTime + duration + 0.03);
+  }
+  function playSuccessSound(){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    playTone(523.25, now,        0.16, 'triangle', 0.25);
+    playTone(659.25, now + 0.12, 0.16, 'triangle', 0.25);
+    playTone(783.99, now + 0.24, 0.30, 'triangle', 0.28);
+  }
+  function playErrorSound(){
+    const ctx = getAudioCtx();
+    if(!ctx) return;
+    const now = ctx.currentTime;
+    playTone(160, now,        0.22, 'sawtooth', 0.22);
+    playTone(110, now + 0.16, 0.24, 'sawtooth', 0.20);
+  }
+
+  // ---------- SCOREBOARD ----------
+  function renderScoreboard(){
+    const wrap = document.getElementById('scoreboard');
+    wrap.innerHTML = '';
+    if(state.players.length===1 && state.mode==='decouverte'){ wrap.style.display='none'; return; }
+    wrap.style.display = 'flex';
+    state.players.forEach((p,i)=>{
+      const chip = document.createElement('div');
+      chip.className = 'score-chip' + (i===state.currentIndex ? ' current' : '');
+      chip.innerHTML = '<span class="dot" style="background:'+p.color+'"></span>' + p.name + (state.mode==='defi' ? (' — ' + p.score + ' pt' + (p.score>1?'s':'')) : '');
+      wrap.appendChild(chip);
+    });
+  }
+
+  // ---------- TOUR DE JEU ----------
+  const rollBtn = document.getElementById('rollBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const predictBox = document.getElementById('predictBox');
+  const predictTitle = document.getElementById('predictTitle');
+  const retryBox = document.getElementById('retryBox');
+  const retryTitle = document.getElementById('retryTitle');
+  const eqLines = document.getElementById('eqLines');
+  const feedback = document.getElementById('feedback');
+  const logEl = document.getElementById('log');
+  const boardTitle = document.getElementById('boardTitle');
+
+  function currentPlayer(){ return state.players[state.currentIndex]; }
+
+  function resetTurnUI(){
+    eqLines.innerHTML = '';
+    feedback.textContent = '';
+    feedback.className = 'feedback';
+    predictBox.classList.remove('show');
+    retryBox.classList.remove('show');
+    nextBtn.style.display = 'none';
+    rollBtn.disabled = false;
+    rollBtn.textContent = '🎲 Lancer les 6 dés';
+    tracks.forEach(t=>{
+      t.dieAEl.textContent = '?'; t.dieAEl.className = 'die zero';
+      t.dieBEl.textContent = '?'; t.dieBEl.className = 'die zero';
+    });
+    boardTitle.textContent = state.players.length>1
+      ? ('Au tour de ' + currentPlayer().name)
+      : 'Position des ascenseurs';
+    tracks.forEach(buildTrackBoard);
+    clearActiveTrackHighlight();
+    renderScoreboard();
+  }
+
+  function fmtPos(n, suffix){
+    return (n>0? '+':'') + n + suffix;
+  }
+  function formatDieVal(v, suffix){
+    return (v===0 ? '0' : (v>0?'+':'') + v) + suffix;
+  }
+  function dieClassFor(v){
+    return v>0 ? 'pos' : (v<0 ? 'neg' : 'zero');
+  }
+
+  function addEqLine(html, isFinal){
+    const div = document.createElement('div');
+    div.className = 'eq-line' + (isFinal ? ' eq-final' : '');
+    div.innerHTML = html;
+    eqLines.appendChild(div);
+    requestAnimationFrame(()=> requestAnimationFrame(()=> div.classList.add('show')));
+    return div;
+  }
+  function addTrackHeading(track){
+    addEqLine('<span class="track-heading" style="color:' + track.accent + '">● Grille ' + track.label + '</span>');
+  }
+
+  function logTurn(text){
+    const div = document.createElement('div');
+    div.textContent = text;
+    logEl.prepend(div);
+  }
+
+  // écriture réduite et ordonnée ax² + bx + c (termes nuls omis, coefficient 1/-1 implicite)
+  function formatTerm(n, suffix, isFirst){
+    if(n === 0) return null;
+    const abs = Math.abs(n);
+    const magnitude = (abs === 1 && suffix !== '') ? '' : String(abs);
+    const body = magnitude + suffix;
+    if(isFirst){ return (n<0 ? '-' : '') + body; }
+    return (n<0 ? '- ' : '+ ') + body;
+  }
+  function formatExpression(a, b, c){
+    const terms = [];
+    const ta = formatTerm(a, 'x²', terms.length===0);
+    if(ta !== null) terms.push(ta);
+    const tb = formatTerm(b, 'x', terms.length===0);
+    if(tb !== null) terms.push(tb);
+    const tc = formatTerm(c, '', terms.length===0);
+    if(tc !== null) terms.push(tc);
+    if(terms.length === 0) return '0';
+    return terms.join(' ');
+  }
+
+  rollBtn.addEventListener('click', ()=>{
+    if(state.pending) return;
+    state.pending = true;
+    rollBtn.disabled = true;
+    eqLines.innerHTML = '';
+    feedback.textContent = '';
+    nextBtn.style.display = 'none';
+    retryBox.classList.remove('show');
+    predictBox.classList.remove('show');
+    tracks.forEach(clearTrackHighlights);
+    clearActiveTrackHighlight();
+
+    tracks.forEach(t=>{
+      t.rollValues = [ DIE_A[Math.floor(Math.random()*DIE_A.length)], DIE_B[Math.floor(Math.random()*DIE_B.length)] ];
+    });
+
+    let ticks = 0;
+    tracks.forEach(t=>{ t.dieAEl.classList.add('rolling'); t.dieBEl.classList.add('rolling'); });
+    const interval = setInterval(()=>{
+      ticks++;
+      tracks.forEach(t=>{
+        const showA = DIE_A[Math.floor(Math.random()*DIE_A.length)];
+        const showB = DIE_B[Math.floor(Math.random()*DIE_B.length)];
+        t.dieAEl.textContent = formatDieVal(showA, t.suffix);
+        t.dieBEl.textContent = formatDieVal(showB, t.suffix);
+      });
+      if(ticks>=9){
+        clearInterval(interval);
+        tracks.forEach(t=>{
+          t.dieAEl.classList.remove('rolling');
+          t.dieBEl.classList.remove('rolling');
+          const [fa,fb] = t.rollValues;
+          t.dieAEl.textContent = formatDieVal(fa, t.suffix);
+          t.dieAEl.className = 'die ' + dieClassFor(fa);
+          t.dieBEl.textContent = formatDieVal(fb, t.suffix);
+          t.dieBEl.className = 'die ' + dieClassFor(fb);
+          const afterA = Math.max(MIN_V, Math.min(MAX_V, 0 + fa));
+          const afterB = Math.max(MIN_V, Math.min(MAX_V, afterA + fb));
+          t.target = {afterA, afterB};
+        });
+        runRoundSequentially();
+      }
+    }, 70);
+  });
+
+  function startGuessPhase(track){
+    return new Promise(resolve => {
+      state.activeTrack = track;
+      track.awaitingClick = true;
+      track.attempts = 0;
+      track._resolveGuess = resolve;
+      highlightActiveTrack(track);
+      predictTitle.textContent = '🤔 Où va s\'arrêter l\'ascenseur ' + track.label + ' ?';
+      predictBox.classList.add('show');
+      retryBox.classList.remove('show');
+      setTrackClickable(track, true);
+    });
+  }
+
+  function handleGuessClick(track, value, tickEl){
+    track.awaitingClick = false;
+    setTrackClickable(track, false);
+    track.attempts++;
+    predictBox.classList.remove('show');
+    const {afterA, afterB} = track.target;
+    if(value === afterB){
+      tickEl.classList.add('chosen-correct');
+      playSuccessSound();
+      const meta = {wasCorrect:true, firstTry: track.attempts===1};
+      track.lastGuessMeta = meta;
+      playOutMoveTrack(track, afterA, afterB).then(()=>{ track._resolveGuess(); });
+    } else {
+      tickEl.classList.add('chosen-wrong');
+      playErrorSound();
+      track.wrongTickEl = tickEl;
+      retryTitle.textContent = 'Pas tout à fait : tu as cliqué sur ' + fmtPos(value, track.suffix) + '.';
+      retryBox.classList.add('show');
+    }
+  }
+
+  document.getElementById('retryBtn').addEventListener('click', ()=>{
+    const track = state.activeTrack;
+    retryBox.classList.remove('show');
+    if(track.wrongTickEl){ track.wrongTickEl.classList.remove('chosen-wrong'); track.wrongTickEl = null; }
+    track.awaitingClick = true;
+    setTrackClickable(track, true);
+    predictBox.classList.add('show');
+  });
+
+  document.getElementById('showCorrectionBtn').addEventListener('click', ()=>{
+    const track = state.activeTrack;
+    retryBox.classList.remove('show');
+    const correctTick = findTickEl(track, track.target.afterB);
+    if(correctTick) correctTick.classList.add('chosen-correct');
+    track.lastGuessMeta = {wasCorrect:false, firstTry:false};
+    playOutMoveTrack(track, track.target.afterA, track.target.afterB).then(()=>{ track._resolveGuess(); });
+  });
+
+  async function playOutMoveTrack(track, afterA, afterB){
+    const [a,b] = track.rollValues;
+    highlightActiveTrack(track);
+    addTrackHeading(track);
+    addEqLine('Départ : <strong>' + fmtPos(0, track.suffix) + '</strong>');
+
+    await delay(300);
+    const d1 = stepDuration(0, afterA);
+    moveTrackTo(track, afterA, 0, d1);
+    addEqLine('Étape 1 : ' + fmtPos(0, track.suffix) + ' ' + (a>=0?'+ ':'') + a + track.suffix + ' = <strong>' + fmtPos(afterA, track.suffix) + '</strong>');
+    await delay(d1 + 400);
+
+    const d2 = stepDuration(afterA, afterB);
+    moveTrackTo(track, afterB, afterA, d2);
+    addEqLine('Étape 2 : ' + fmtPos(afterA, track.suffix) + ' ' + (b>=0?'+ ':'') + b + track.suffix + ' = <strong>' + fmtPos(afterB, track.suffix) + '</strong>');
+    await delay(d2 + 400);
+
+    track.currentPos = afterB;
+  }
+
+  async function runRoundSequentially(){
+    const order = [trackByKey.gris, trackByKey.x, trackByKey.x2];
+    let scoreEarned = 0;
+
+    for(const track of order){
+      // on rejoue : l'ascenseur doit d'abord revenir au rez-de-chaussée
+      if(track.currentPos !== 0){
+        highlightActiveTrack(track);
+        const dReset = stepDuration(track.currentPos, 0);
+        moveTrackTo(track, 0, track.currentPos, dReset);
+        await delay(dReset + 300);
+        track.currentPos = 0;
+      }
+
+      // une fois la cabine revenue au rez-de-chaussée, la traînée de
+      // l'ancien déplacement ne doit plus être visible
+      track.trailEl.style.transitionDuration = '0s, 0s';
+      track.trailEl.style.top = valueToCenter(0) + 'px';
+      track.trailEl.style.height = '0px';
+
+      if(state.mode === 'defi'){
+        await startGuessPhase(track);
+        const meta = track.lastGuessMeta;
+        if(meta && meta.wasCorrect && meta.firstTry) scoreEarned++;
+      } else {
+        await playOutMoveTrack(track, track.target.afterA, track.target.afterB);
+      }
+    }
+
+    const a = trackByKey.x2.currentPos;
+    const b = trackByKey.x.currentPos;
+    const c = trackByKey.gris.currentPos;
+    const expr = formatExpression(a, b, c);
+    addEqLine('Expression réduite et ordonnée : <strong>' + expr + '</strong>', true);
+
+    if(state.mode === 'defi'){
+      currentPlayer().score += scoreEarned;
+      if(scoreEarned === 3){
+        feedback.textContent = '🎉 3/3, parfait !';
+        feedback.className = 'feedback correct';
+      } else if(scoreEarned > 0){
+        feedback.textContent = scoreEarned + '/3 bonnes réponses.';
+        feedback.className = 'feedback correct';
+      } else {
+        feedback.textContent = '0/3 cette fois, mais tu as vu la correction sur chaque grille.';
+        feedback.className = 'feedback wrong';
+      }
+      renderScoreboard();
+      logTurn((state.players.length>1 ? currentPlayer().name + ' : ' : '') + expr + ' (' + scoreEarned + '/3)');
+    } else {
+      logTurn((state.players.length>1 ? currentPlayer().name + ' : ' : '') + expr);
+    }
+
+    clearActiveTrackHighlight();
+    rollBtn.style.display = 'inline-block';
+    nextBtn.style.display = state.players.length>1 ? 'inline-block' : 'none';
+    rollBtn.textContent = state.players.length>1 ? 'Relancer (même joueur)' : '🎲 Relancer les 6 dés';
+    rollBtn.disabled = false;
+    state.pending = false;
+  }
+
+  nextBtn.addEventListener('click', ()=>{
+    state.currentIndex = (state.currentIndex+1) % state.players.length;
+    resetTurnUI();
+  });
+
+})();
+</script>
+</body>
+</html>
